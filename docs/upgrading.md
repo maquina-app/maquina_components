@@ -2,6 +2,16 @@
 
 > What breaks between releases, and what to do about it.
 
+## 0.8.1 → 0.8.2
+
+Nothing breaks. A partial rendered from a layout (an app-wide drawer, a
+toaster) without a block no longer puts the whole page inside itself. The
+drawer's close button did, and so could any title, description, label, cell,
+badge, icon-only trigger or option rendered with an empty `text:` and no block.
+If you worked around it, for example by writing a drawer header's markup by
+hand to give the close button an empty block, you can go back to
+`components/drawer/header`.
+
 ## 0.8.0 → 0.8.1
 
 ### A required date picker no longer clears on a click
