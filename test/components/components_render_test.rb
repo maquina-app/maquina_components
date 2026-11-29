@@ -233,6 +233,24 @@ class ComponentsRenderTest < ActiveSupport::TestCase
     refute_includes html, "inert"
   end
 
+  # drawer/header renders its close button without a block, and a partial's
+  # yield with no caller block returns content_for(:layout): from a layout,
+  # the whole page, which must not end up inside the button.
+  test "a drawer header rendered from a layout keeps the page out of its close button" do
+    view.view_flow.set(:layout, "<main>Page</main>".html_safe)
+    html = view.render("components/drawer/header") { view.render("components/drawer/title", text: "Ask") }
+
+    assert_includes html, %(data-drawer-part="close")
+    assert_includes html, "Ask"
+    refute_includes html, "Page"
+  end
+
+  test "the close button keeps a caller's label" do
+    html = view.render("components/drawer/close", variant: :outline) { "Close" }
+
+    assert_includes html, "Close"
+  end
+
   test "caller data-controller and data-action concatenate with the component's" do
     html = view.render("components/combobox", name: "country",
       data: {controller: "analytics", action: "change->analytics#track", testid: "cb"}) { |_id| "" }

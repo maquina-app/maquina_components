@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A drawer rendered from a layout put the whole page inside its close button.**
+  `drawer/header` renders `drawer/close` without a block, and a partial's
+  `yield` with no caller block returns `content_for(:layout)`, which is the
+  entire page when the drawer sits in a layout (an app-wide panel, for example).
+  The close button now ignores that, as the calendar's footer already did; a
+  label passed as a block still renders.
+
 ## [0.8.1] - 2026-11-14
 
 A required date picker no longer empties when its selected day is clicked.

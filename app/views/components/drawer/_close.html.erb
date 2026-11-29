@@ -16,5 +16,9 @@
       <path d="m6 6 12 12"></path>
     </svg>
   <% end %>
-  <%= yield %>
+  <%# drawer/header renders this without a block. A partial's yield with no
+      caller block returns content_for(:layout), the whole page when the
+      drawer sits in a layout, so that is no label (as calendar's footer). %>
+  <% label = capture { yield }.presence %>
+  <%= label if label && label != content_for(:layout) %>
 <% end %>
