@@ -20,5 +20,5 @@
   <%= tag.span data: {combobox_part: "check"}, class: ("invisible" unless selected) do %>
     <%= builtin_icon_for :check, class: "size-4" %>
   <% end %>
-  <%= yield %>
+  <%= component_block { yield } %>
 <% end %>

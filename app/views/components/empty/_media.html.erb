@@ -10,6 +10,6 @@
   <% elsif content %>
     <%= content %>
   <% else %>
-    <%= yield %>
+    <%= component_block { yield } %>
   <% end %>
 <% end %>

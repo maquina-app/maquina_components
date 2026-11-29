@@ -123,10 +123,9 @@
 
   <%# Optional footer (actions such as Clear/Done); stays between the grid and
       a header moved to the bottom when the calendar's popover opens above.
-      Without a caller block a partial's yield returns content_for(:layout),
-      which is the whole page when rendered from a layout, so that is no footer. %>
-  <% footer = capture { yield }.presence %>
-  <% if footer && footer != content_for(:layout) %>
+      component_block: from a layout, a bare yield is the whole page. %>
+  <% footer = component_block { yield } %>
+  <% if footer %>
     <div data-calendar-part="footer"><%= footer %></div>
   <% end %>
 <% end %>

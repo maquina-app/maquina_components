@@ -5,7 +5,7 @@
   ) %>
 
 <% if as_child %>
-  <%= yield %>
+  <%= component_block { yield } %>
 <% else %>
   <% button_data = merged_data.merge(
       component: "button",
@@ -18,7 +18,7 @@
         data: button_data,
         aria: { haspopup: "menu", expanded: "false" },
         **html_options do %>
-    <%= yield %>
+    <%= component_block { yield } %>
     <%= builtin_icon_for :chevron_down, data: { "dropdown-menu-target": "chevron" } %>
   <% end %>
 <% end %>

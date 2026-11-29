@@ -10,6 +10,7 @@ Canonical example: `_badge.html.erb`.
 - Always `**html_options` passthrough
 - Merge `data:` with `merge_component_data` (`components_helper.rb`), never by hand. The component keeps `component`/`variant`/`size`; a user's `controller`/`action` is appended
 - No inline Tailwind utilities in partials; styling goes through data attributes
+- A partial whose block is optional (a `text:`/`content:` fallback, an icon-only trigger, a block another partial may omit) reads it as `component_block { yield }`, never a bare `yield`: rendered from a layout with no block, a bare `yield` is the whole page (`test/components/layout_yield_test.rb`). Containers that always take a block keep `yield`
 
 ## CSS (`app/assets/stylesheets/`)
 

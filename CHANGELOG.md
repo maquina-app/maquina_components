@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-11-29
+
+A component rendered from a layout without a block no longer shows the page
+inside it: the drawer's close button did. Nothing to change in your app. See
+[upgrading](docs/upgrading.md#081--082).
+
+### Fixed
+
+- **A drawer rendered from a layout put the whole page inside its close button.**
+  `drawer/header` renders `drawer/close` without a block, and a partial's
+  `yield` with no caller block returns `content_for(:layout)`, which is the
+  entire page when the drawer sits in a layout (an app-wide panel, for example).
+- **The same could happen to any partial whose block is optional**, rendered
+  from a layout without one:
+  - titles, descriptions, labels and table cells with an empty `text:`;
+  - an icon-only drawer trigger;
+  - a badge;
+  - a toggle item, a combobox option, empty media, a custom breadcrumb separator.
+
+  They now read their block through `component_block { yield }`
+  (`ComponentsHelper`), which returns nil for that case; the calendar's footer
+  uses it too. A caller's block and `text:` render as before.
+
 ## [0.8.1] - 2026-11-14
 
 A required date picker no longer empties when its selected day is clicked.
@@ -818,7 +841,8 @@ Thanks to the contributors who made this release possible:
 - Rails Engine structure
 - Basic TailwindCSS integration
 
-[Unreleased]: https://github.com/maquina-app/maquina_components/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/maquina-app/maquina_components/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/maquina-app/maquina_components/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/maquina-app/maquina_components/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/maquina-app/maquina_components/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/maquina-app/maquina_components/compare/v0.7.3...v0.7.4

@@ -16,5 +16,6 @@
       <path d="m6 6 12 12"></path>
     </svg>
   <% end %>
-  <%= yield %>
+  <%# drawer/header renders this without a block (component_block). %>
+  <%= component_block { yield } %>
 <% end %>

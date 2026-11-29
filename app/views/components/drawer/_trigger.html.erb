@@ -29,5 +29,5 @@
 %>
 <%= content_tag :button, type: :button, class: css_classes.presence, data: button_data, **html_options do %>
   <%= icon_for(icon_name) if icon_name %>
-  <%= yield %>
+  <%= component_block { yield } %>
 <% end %>
