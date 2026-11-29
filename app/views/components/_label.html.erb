@@ -10,5 +10,5 @@
   )
 %>
 <%= content_tag :label, for: label_for, class: css_classes.presence, data: merged_data, **html_options do %>
-  <%= text.presence || content || yield %>
+  <%= text.presence || content || component_block { yield } %>
 <% end %>

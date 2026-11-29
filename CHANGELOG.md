@@ -13,8 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `drawer/header` renders `drawer/close` without a block, and a partial's
   `yield` with no caller block returns `content_for(:layout)`, which is the
   entire page when the drawer sits in a layout (an app-wide panel, for example).
-  The close button now ignores that, as the calendar's footer already did; a
-  label passed as a block still renders.
+- **The same could happen to any partial whose block is optional**, rendered
+  from a layout without one:
+  - titles, descriptions, labels and table cells with an empty `text:`;
+  - an icon-only drawer trigger;
+  - a badge;
+  - a toggle item, a combobox option, empty media, a custom breadcrumb separator.
+
+  They now read their block through `component_block { yield }`
+  (`ComponentsHelper`), which returns nil for that case; the calendar's footer
+  uses it too. A caller's block and `text:` render as before.
 
 ## [0.8.1] - 2026-11-14
 

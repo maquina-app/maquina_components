@@ -15,5 +15,5 @@
       "aria-pressed": pressed,
       "aria-label": aria_label,
       **html_options do %>
-  <%= yield %>
+  <%= component_block { yield } %>
 <% end %>

@@ -9,7 +9,7 @@
   <%= tag.attributes(class: css_classes.presence, data: merged_data, **html_options) %>
 >
   <% if icon == :custom %>
-    <%= yield %>
+    <%= component_block { yield } %>
   <% else %>
     <%= icon_for(icon) %>
   <% end %>

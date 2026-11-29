@@ -45,6 +45,22 @@ module MaquinaComponents
       merged.compact
     end
 
+    # The block a component partial was rendered with, or nil without one.
+    #
+    # A partial's bare yield, rendered with no caller block, returns
+    # content_for(:layout): rendered from a layout (an app-wide drawer, a
+    # toaster), that is the whole page, which would end up inside the
+    # component. Partials whose block is optional read it through this:
+    #
+    #   <%= text.presence || content || component_block { yield } %>
+    #
+    # @yield the partial's own yield
+    # @return [ActiveSupport::SafeBuffer, nil] the caller's content, or nil
+    def component_block
+      html = capture { yield }
+      html unless html.blank? || html == content_for(:layout)
+    end
+
     # Keys a component owns outright: its identity and its styling hooks.
     COMPONENT_IDENTITY_KEYS = [:component, :variant, :size].freeze
 
