@@ -1,6 +1,14 @@
 # Maquina Components
 
-UI components for Ruby on Rails, built with ERB, TailwindCSS 4.0, and Stimulus.
+> shadcn-style UI components for Ruby on Rails — ERB partials, TailwindCSS 4.0 and
+> Stimulus controllers. No JS build pipeline. No framework fatigue.
+
+[![Gem Version](https://badge.fury.io/rb/maquina-components.svg)](https://rubygems.org/gems/maquina-components)
+**[📚 Browse the component gallery →](https://maquina.app/documentation/components/)**
+
+![Test dummy app with light mode](/imgs/light.png)
+
+![Test dummy app with dark mode](/imgs/dark.png)
 
 > [!IMPORTANT]
 > **0.6.0 has breaking changes.** Engine CSS moved into `@layer components`,
@@ -58,10 +66,6 @@ If you're open to trying maquina_components and providing feedback, you're welco
 - **shadcn/ui theming** convention (works with their color system)
 - **Design tokens** for shape, focus rings, elevation and weight — [theming guide](docs/theming.md)
 - **Composable** — small partials you can combine freely
-
-![Test dummy app with light mode](/imgs/light.png)
-
-![Test dummy app with dark mode](/imgs/dark.png)
 
 ---
 
