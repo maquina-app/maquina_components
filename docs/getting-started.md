@@ -31,6 +31,11 @@ This will:
 - Add theme variables (shadcn/ui convention) with light/dark mode
 - Create a helper file for icon customization
 
+> **Already using daisyUI or another theme?** The generator notices an existing
+> theme and leaves it untouched. It doesn't add a second palette, and it lists
+> the variables the components still need. Map them to your existing colors with
+> [Using maquina with an existing theme](theming.md#using-maquina-with-an-existing-theme).
+
 ### 3. Start Using Components
 
 ```erb
@@ -70,7 +75,7 @@ For form elements, use data attributes:
 ## Generator Options
 
 ```bash
-# Skip theme variables (if you already have them)
+# Skip theme variables (if you already have them, or will map your own)
 bin/rails generate maquina_components:install --skip-theme
 
 # Skip helper creation
@@ -419,6 +424,11 @@ Edit the values in `:root` to match your brand — the generator installs a rose
 primary (and ring) over neutral grays. Adding a semantic color works the same way: declare it in `:root`, then
 mirror it in `@theme` if you want the utility.
 
+If another kit (daisyUI, Flowbite, your own design system) already owns the
+`--color-*` names, don't add this palette on top of it. Point the plain variables
+at your existing colors instead: see
+[Using maquina with an existing theme](theming.md#using-maquina-with-an-existing-theme).
+
 Everything that is not a color — shape, focus rings, elevation, weights, control
 marks — is a token too. See **[theming](theming.md)** for the full table, ready-made
 themes, and how to pin a single component.
@@ -617,9 +627,27 @@ bundle add tailwindcss-rails
 bin/rails tailwindcss:install
 ```
 
-**Theme variables not added**
+**"Theme variables already present"**
 
-If you already have `--color-primary:` in your CSS, the generator skips adding theme variables. Use `--skip-theme` and add manually, or remove existing variables first.
+The generator found its own palette (the `maquina_components Theme Variables`
+header) or a hand-copied one that declares every variable the components read.
+Nothing to do.
+
+**"Found an existing theme; the maquina palette was not added"**
+
+Your CSS already has another theme (a daisyUI plugin, a `--color-primary`
+declaration) or only part of the palette. The generator doesn't add a second
+palette on top of it. It lists the variables still missing. Map them to your
+theme's colors with
+[Using maquina with an existing theme](theming.md#using-maquina-with-an-existing-theme),
+then run `bin/rails maquina:doctor` to confirm none are left.
+
+**Build fails with `Cannot apply unknown utility class text-sidebar-foreground`**
+
+The engine applies `text-foreground`, `bg-background`, `text-muted-foreground`
+and `text-sidebar-foreground`, so the app's `@theme` needs those four color
+bindings. See the `@theme inline` block in
+[Using maquina with an existing theme](theming.md#using-maquina-with-an-existing-theme).
 
 ### Runtime Issues
 

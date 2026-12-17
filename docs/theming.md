@@ -270,11 +270,164 @@ Role tokens are the public API; these exist for the one-off.
 | --card-shadow, --stats-shadow | --elevation-raised |
 | --combobox-shadow, --dropdown-menu-shadow, --menu-button-shadow, --date-picker-popover-shadow, --toast-shadow, --toast-hover-shadow, --drawer-shadow | --elevation-overlay |
 
+## Using maquina with an existing theme
+
+The components read plain palette variables (`--primary`, `--background`,
+`--border`, and so on), not Tailwind's `--color-*` names. An app that already has
+a theme from daisyUI, Flowbite or its own design system doesn't need the
+installer's palette. It needs those variables, pointed at the colors it already
+has.
+
+The installer notices an existing theme and leaves it alone. It prints the
+variables that are still missing and links here.
+
+### What to declare
+
+Every component needs these. The engine has no fallback for them:
+
+| Variable | Role |
+|----------|------|
+| `--background`, `--foreground` | Page surface and body text |
+| `--card`, `--card-foreground` | Cards, tables, stats |
+| `--primary`, `--primary-foreground` | Primary buttons, checked controls, links |
+| `--secondary`, `--secondary-foreground` | Secondary buttons and badges |
+| `--muted`, `--muted-foreground` | Subtle fills, descriptions, placeholders |
+| `--accent`, `--accent-foreground` | Hover and selected rows in menus and lists |
+| `--destructive`, `--destructive-foreground` | Destructive buttons, badges, alerts |
+| `--border`, `--input`, `--ring` | Borders, field borders, focus rings |
+
+These are optional:
+- `--popover` and `--popover-foreground` fall back to `--background` and `--foreground`.
+- `--success`, `--warning` and `--info` (and their `-foreground` pairs) have defaults.
+- The `--sidebar-*` set is only needed if you render a sidebar.
+
+The engine also applies four Tailwind utilities (`text-foreground`,
+`bg-background`, `text-muted-foreground`, `text-sidebar-foreground`). Without the
+matching `--color-*` entries, Tailwind fails the build with
+`Cannot apply unknown utility class`. Add only those four, so the other kit keeps
+its own `--color-*` names:
+
+```css
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+}
+```
+
+Don't paste the installer's full `@theme` block into an app that has another
+theme. It declares `--color-primary`, `--color-secondary`, `--color-accent`,
+`--color-success`, `--color-warning` and `--color-info` as well. The app ends up
+with two palettes: the other kit's utilities in one, maquina components in the
+other.
+
+### daisyUI
+
+Map each variable to the matching daisyUI color. Because these are `var()`
+references, the components follow daisyUI's theme switching (light, dark or a
+custom theme) as long as `data-theme` is on `<html>`.
+
+```css
+/* app/assets/tailwind/application.css, after the daisyUI @plugin lines */
+:root {
+  --background: var(--color-base-100);
+  --foreground: var(--color-base-content);
+  --card: var(--color-base-100);
+  --card-foreground: var(--color-base-content);
+  --popover: var(--color-base-100);
+  --popover-foreground: var(--color-base-content);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-content);
+  --secondary: var(--color-base-200);
+  --secondary-foreground: var(--color-base-content);
+  --muted: var(--color-base-200);
+  --muted-foreground: color-mix(in oklch, var(--color-base-content) 60%, transparent);
+  --accent: var(--color-base-200);
+  --accent-foreground: var(--color-base-content);
+  --destructive: var(--color-error);
+  --destructive-foreground: var(--color-error-content);
+  --destructive-text: var(--color-error);
+  --destructive-border: var(--color-error);
+  --success: var(--color-success);
+  --success-foreground: var(--color-success-content);
+  --warning: var(--color-warning);
+  --warning-foreground: var(--color-warning-content);
+  --info: var(--color-info);
+  --info-foreground: var(--color-info-content);
+  --border: var(--color-base-300);
+  --input: var(--color-base-300);
+  --ring: var(--color-primary);
+
+  /* Only if you render a sidebar */
+  --sidebar: var(--color-base-200);
+  --sidebar-foreground: var(--color-base-content);
+  --sidebar-primary: var(--color-primary);
+  --sidebar-primary-foreground: var(--color-primary-content);
+  --sidebar-accent: var(--color-base-300);
+  --sidebar-accent-foreground: var(--color-base-content);
+  --sidebar-border: var(--color-base-300);
+  --sidebar-ring: var(--color-primary);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+}
+```
+
+The mapping makes a few choices you may want to change:
+
+- **`--secondary`, `--muted` and `--accent` map to `base-200`.** In maquina these
+  are quiet neutral fills. daisyUI's `secondary` and `accent` are brand colors.
+  Point them at `--color-secondary` and `--color-accent` if you want
+  louder secondary buttons and badges.
+- **Status colors are saturated fills.** daisyUI's `error`, `success`, `warning`
+  and `info` are solid colors with a contrasting `-content`. Alerts and badges
+  come out as solid blocks. For maquina's pale tint, mix the fill into the page
+  and use the base color for the text:
+
+  ```css
+  :root {
+    --destructive: color-mix(in oklch, var(--color-error) 15%, var(--color-base-100));
+    --destructive-foreground: var(--color-error);
+  }
+  ```
+
+- **`--destructive-text` and `--destructive-border`** keep field errors readable
+  under a saturated palette. See
+  [`--x` is a fill; `--x-foreground` is the text on that fill](#--x-is-a-fill---x-foreground-is-the-text-on-that-fill).
+- **Dark mode.** daisyUI switches themes with `data-theme`, and maquina reads
+  `.dark` for a few dark-only defaults: `color-scheme`, field fill, select
+  chevron. When you switch to a dark daisyUI theme, also put `class="dark"` on
+  `<html>`.
+
+### Other themes
+
+- **A shadcn/ui palette** already uses these names. Nothing to map. Add the four
+  `@theme inline` bindings above if your `@theme` block doesn't have them.
+- **Scale-based kits** (Flowbite, Tailwind's own palette, `--color-primary-50`
+  through `-950`) need one step chosen per variable, for example
+  `--primary: var(--color-primary-600)` and `--border: var(--color-gray-200)`.
+  Redeclare the variables in your `.dark` block with the dark-mode steps.
+- **A hand-rolled design system** works the same way: one line per variable in
+  the table, pointing at the color you already use for that role.
+
+Run `bin/rails maquina:doctor` afterwards. It reports any variable that is still
+missing, across all of your CSS files.
+
+The installer's full palette, for reference or to copy from, is
+[`lib/generators/maquina_components/install/templates/theme.css.tt`](https://github.com/maquina-app/maquina_components/blob/main/lib/generators/maquina_components/install/templates/theme.css.tt).
+
 ## Auditing an existing theme
 
-`rake maquina:doctor` scans an app's CSS, views and JavaScript and prints every
-place that restates something the token layer now owns, plus the one pattern that
-breaks outright. It never edits anything.
+`rake maquina:doctor` scans an app's CSS, views and JavaScript. It first checks
+that your theme declares every palette variable the components read (see
+[Using maquina with an existing theme](#using-maquina-with-an-existing-theme)).
+Then it prints every place that restates something the token layer now owns,
+plus the one pattern that breaks outright. It never edits anything.
 
 ```bash
 bin/rails maquina:doctor

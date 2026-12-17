@@ -121,7 +121,8 @@ maquina_components/
 │   ├── maquina-components.rb         # Main require file; MaquinaComponents.strict_icons
 │   ├── maquina_components/
 │   │   ├── engine.rb                 # Engine configuration
-│   │   ├── doctor.rb                 # Upgrade scanner behind `rake maquina:doctor`
+│   │   ├── doctor.rb                 # Setup/upgrade scanner behind `rake maquina:doctor`
+│   │   ├── theme_palette.rb          # Required palette variables (generator + doctor)
 │   │   └── version.rb
 │   ├── generators/maquina_components/
 │   │   ├── install/                  # rails g maquina_components:install

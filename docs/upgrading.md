@@ -2,6 +2,21 @@
 
 > What breaks between releases, and what to do about it.
 
+## 0.8.2 → 0.8.3
+
+Nothing breaks. The install generator no longer mistakes another theme for its
+own palette. It used to skip the palette whenever it found `--color-primary:`,
+which daisyUI themes also declare, and that left apps without `--background`,
+`--foreground` and the rest. It now skips quietly only for its own palette, or a
+copied one that declares every variable. For any other theme it adds nothing
+and lists the missing variables.
+
+`bin/rails maquina:doctor` has a new first section, **SETUP**. It reports
+`missing-theme-palette` when an app imports the engine but its CSS never declares
+a palette variable the components read. If you installed 0.8.2 over daisyUI or
+another theme, run it, then follow
+[Using maquina with an existing theme](theming.md#using-maquina-with-an-existing-theme).
+
 ## 0.8.1 → 0.8.2
 
 Nothing breaks. A partial rendered from a layout (an app-wide drawer, a

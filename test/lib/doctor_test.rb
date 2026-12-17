@@ -432,4 +432,80 @@ class DoctorTest < ActiveSupport::TestCase
 
     assert_includes rules(doctor.findings), "nested-dark-block"
   end
+
+  # ----- setup: missing-theme-palette ---------------------------------
+
+  ENGINE_IMPORT = '@import "../builds/tailwind/maquina_components_engine.css";'
+
+  test "reports a daisyUI app that never declared the palette" do
+    write "app/assets/tailwind/application.css", <<~CSS
+      @import "tailwindcss";
+      #{ENGINE_IMPORT}
+      @plugin "./daisyui-theme.mjs" {
+        name: "brand";
+        --color-primary: oklch(55% 0.2 280);
+      }
+    CSS
+
+    finding = doctor.findings_for(:setup).first
+
+    assert_equal "missing-theme-palette", finding.rule
+    assert_equal 2, finding.line
+    assert_equal "0.8.3", finding.version
+    assert_match(/--background, --foreground/, finding.suggestion)
+    assert_match(/daisyUI/, finding.suggestion)
+    assert_match(/#using-maquina-with-an-existing-theme/, finding.suggestion)
+  end
+
+  test "accepts a palette mapped onto another theme across files" do
+    write "app/assets/tailwind/application.css", <<~CSS
+      @import "tailwindcss";
+      #{ENGINE_IMPORT}
+      @import "./maquina_mapping.css";
+    CSS
+    mapping = MaquinaComponents::ThemePalette::REQUIRED.map { |name| "  --#{name}: var(--color-base-100);" }.join("\n")
+    write "app/assets/tailwind/maquina_mapping.css", ":root {\n#{mapping}\n}\n"
+
+    assert_empty doctor.findings_for(:setup)
+  end
+
+  test "does not count --color-primary or --sidebar-primary as --primary" do
+    write "app/assets/tailwind/application.css", <<~CSS
+      #{ENGINE_IMPORT}
+      @theme { --color-primary: oklch(0.5 0.2 250); }
+      :root { --sidebar-primary: oklch(0.5 0.2 250); --card-foreground: oklch(0 0 0); }
+    CSS
+
+    suggestion = doctor.findings_for(:setup).first.suggestion
+
+    assert_match(/(?<![\w-])--primary\b/, suggestion)
+    assert_match(/(?<![\w-])--foreground\b/, suggestion)
+  end
+
+  test "ignores a palette declared only in a comment" do
+    write "app/assets/tailwind/application.css", <<~CSS
+      #{ENGINE_IMPORT}
+      /* --background: oklch(1 0 0); */
+    CSS
+
+    assert_match(/(?<![\w-])--background\b/, doctor.findings_for(:setup).first.suggestion)
+  end
+
+  test "skips the palette check in an app that does not import the engine" do
+    write "app/assets/tailwind/application.css", "@import \"tailwindcss\";\n"
+
+    assert_empty doctor.findings_for(:setup)
+  end
+
+  test "lists setup findings first in the report" do
+    write "app/assets/tailwind/application.css", <<~CSS
+      #{ENGINE_IMPORT}
+      [data-sidebar-part="menu-link"][data-active] { color: red; }
+    CSS
+
+    report = doctor.report
+
+    assert_operator report.index("SETUP"), :<, report.index("BREAKING")
+    assert_match(/Summary: 1 setup, 1 breaking/, report)
+  end
 end
