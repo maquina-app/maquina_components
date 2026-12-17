@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-17
+
+The installer no longer mistakes a daisyUI (or any other) theme for its own
+palette, and `maquina:doctor` reports a palette the components can't find.
+Nothing breaks. See [upgrading](docs/upgrading.md#082--083).
+
+### Fixed
+
+- **The installer skipped the palette in apps with another theme** ([#33](https://github.com/maquina-app/maquina_components/issues/33)).
+  It treated any `--color-primary:` as a complete theme, and daisyUI themes
+  declare that token, so `--background`, `--foreground` and the rest were never
+  added. It now skips quietly only for its own palette header, or a copied
+  palette that declares every required variable. For another theme or part of a
+  palette it adds nothing and lists the missing variables, with a link to the
+  mapping guide.
+
+### Added
+
+- **`missing-theme-palette` in `maquina:doctor`**, in a new SETUP section listed
+  first. It reports an app that imports the engine but never declares one of the
+  17 palette variables the components read with no fallback.
+- **`MaquinaComponents::ThemePalette`**: that list, shared by the installer and
+  the doctor.
+- **"Using maquina with an existing theme"** in `docs/theming.md`: the required
+  variables, the four `@theme inline` bindings the engine needs, and a daisyUI
+  mapping, with notes for shadcn palettes, scale-based kits and custom design
+  systems.
+
 ## [0.8.2] - 2026-11-29
 
 A component rendered from a layout without a block no longer shows the page
@@ -841,7 +869,8 @@ Thanks to the contributors who made this release possible:
 - Rails Engine structure
 - Basic TailwindCSS integration
 
-[Unreleased]: https://github.com/maquina-app/maquina_components/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/maquina-app/maquina_components/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/maquina-app/maquina_components/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/maquina-app/maquina_components/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/maquina-app/maquina_components/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/maquina-app/maquina_components/compare/v0.7.4...v0.8.0
