@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails/generators/base"
+require_relative "../../../maquina_components/theme_palette"
 
 module MaquinaComponents
   module Generators
@@ -67,8 +68,18 @@ module MaquinaComponents
           return
         end
 
-        if File.read(full_path).include?("--color-primary:")
+        css = File.read(full_path)
+        missing = ThemePalette.missing(css)
+
+        if css.include?(ThemePalette::MARKER) || missing.empty?
           say_status :skip, "Theme variables already present", :blue
+          return
+        end
+
+        # Another kit's theme, or half a palette: appending ours would leave the
+        # app with two competing palettes, so point at the mapping guide instead.
+        if ThemePalette.foreign_theme?(css) || missing != ThemePalette::REQUIRED
+          warn_partial_theme(missing)
           return
         end
 
@@ -151,6 +162,20 @@ module MaquinaComponents
         say '   <%= f.submit "Save", data: { component: "button", variant: "primary" } %>'
         say ""
         say "Documentation: https://github.com/maquina-app/maquina_components"
+        say ""
+      end
+
+      private
+
+      def warn_partial_theme(missing)
+        say_status :warning, "Found an existing theme; the maquina palette was not added", :yellow
+        say "  The components still need these variables:"
+        say "    #{missing.map { |name| "--#{name}" }.join(", ")}"
+        say "  Map them to your theme's colors instead of overriding it:"
+        say "    #{ThemePalette::DOCS_URL}"
+        say "  The full palette to copy from:"
+        say "    #{File.expand_path("templates/theme.css.tt", __dir__)}"
+        say "  Then run `bin/rails maquina:doctor` to check the result."
         say ""
       end
     end

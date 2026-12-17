@@ -154,6 +154,83 @@ class InstallGeneratorTest < Rails::Generators::TestCase
     assert_equal 1, theme_count, "Should not duplicate theme variables"
   end
 
+  test "does not treat a daisyUI theme as a complete palette" do
+    create_tailwind_css_file(<<~CSS)
+      @import "tailwindcss";
+      @plugin "./daisyui.mjs";
+      @plugin "./daisyui-theme.mjs" {
+        name: "brand";
+        --color-primary: oklch(55% 0.2 280);
+        --color-base-100: oklch(98% 0.01 240);
+      }
+    CSS
+
+    output = run_generator
+
+    content = css_file_content
+    assert_no_match(/maquina_components Theme Variables/, content)
+    assert_equal 1, content.scan("--color-primary:").count, "daisyUI's color must not be overridden"
+    assert_match(/Found an existing theme/, output)
+    assert_match(/--background, --foreground/, output)
+    assert_match(/#using-maquina-with-an-existing-theme/, output)
+    assert_match(%r{templates/theme\.css\.tt}, output)
+  end
+
+  test "does not append the palette when daisyUI is loaded with its built-in themes" do
+    create_tailwind_css_file(<<~CSS)
+      @import "tailwindcss";
+      @plugin "daisyui";
+    CSS
+
+    output = run_generator
+
+    assert_no_match(/maquina_components Theme Variables/, css_file_content)
+    assert_match(/Found an existing theme/, output)
+  end
+
+  test "warns about a partial palette instead of appending a second one" do
+    create_tailwind_css_file(<<~CSS)
+      @import "tailwindcss";
+
+      :root {
+        --primary: oklch(0.5 0.2 250);
+        --background: oklch(1 0 0);
+      }
+    CSS
+
+    output = run_generator
+
+    content = css_file_content
+    assert_equal 1, content.scan(/^\s*--primary:/).count
+    assert_match(/Found an existing theme/, output)
+    assert_match(/--foreground/, output)
+    assert_no_match(/--primary,/, output)
+  end
+
+  test "skips quietly when the generator's palette marker is present" do
+    create_tailwind_css_file(<<~CSS)
+      @import "tailwindcss";
+
+      /* maquina_components Theme Variables */
+      :root { --primary: oklch(0.5 0.2 250); }
+    CSS
+
+    output = run_generator
+
+    assert_match(/Theme variables already present/, output)
+    assert_no_match(/Found an existing theme/, output)
+  end
+
+  test "skips quietly when a hand-copied palette declares every variable" do
+    palette = MaquinaComponents::ThemePalette::REQUIRED.map { |name| "  --#{name}: oklch(0.5 0 0);" }.join("\n")
+    create_tailwind_css_file("@import \"tailwindcss\";\n\n:root {\n#{palette}\n}\n")
+
+    output = run_generator
+
+    assert_match(/Theme variables already present/, output)
+    assert_no_match(/maquina_components Theme Variables/, css_file_content)
+  end
+
   test "skips theme variables with --skip-theme option" do
     run_generator %w[--skip-theme]
 

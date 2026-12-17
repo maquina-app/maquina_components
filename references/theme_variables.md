@@ -28,6 +28,22 @@ Colors are declared once as plain shadcn-named variables, then bound into Tailwi
 - Engine CSS: `background-color: var(--primary)`
 - Tailwind: `bg-primary`, `text-primary-foreground`
 
+### Required set and coexistence
+
+`lib/maquina_components/theme_palette.rb` is the single list of palette variables
+the engine reads with no fallback (`ThemePalette::REQUIRED`): background,
+foreground, card(-foreground), primary(-foreground), secondary(-foreground),
+muted(-foreground), accent(-foreground), destructive(-foreground), border, input,
+ring. The install generator and `maquina:doctor` (`missing-theme-palette`) both
+use it. Add a variable there if the engine starts reading a new one with no
+fallback.
+
+The engine `@apply`s exactly four color utilities: `text-foreground`,
+`bg-background`, `text-muted-foreground`, `text-sidebar-foreground`. A host
+without those `--color-*` bindings fails the Tailwind build. Apps with another
+theme (daisyUI and others) map the plain variables to their own colors. See
+`docs/theming.md#using-maquina-with-an-existing-theme`.
+
 There is no `-color` suffix (`--primary-color` is not used anywhere).
 
 ### Where Declarations Go

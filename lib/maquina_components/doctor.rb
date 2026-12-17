@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
+require_relative "theme_palette"
+
 module MaquinaComponents
-  # Migration scanner behind `rake maquina:doctor`.
+  # Setup and migration scanner behind `rake maquina:doctor`.
   #
-  # Run inside a consuming app, it looks for the app's own CSS/view/JS patterns
-  # that a maquina release makes redundant or outright breaks, and prints
-  # file:line plus a suggested replacement for each. Advisory only: it never
-  # edits anything and never fails a build.
+  # Run inside a consuming app, it checks that the app's theme declares the
+  # palette the components read, then looks for the app's own CSS/view/JS
+  # patterns that a maquina release makes redundant or outright breaks, and
+  # prints file:line plus a suggested replacement for each. Advisory only: it
+  # never edits anything and never fails a build.
   #
   # Findings carry the release that introduced them, so the report stays useful
   # across upgrades rather than describing a single migration.
@@ -17,6 +20,7 @@ module MaquinaComponents
     Finding = Struct.new(:path, :line, :source, :severity, :rule, :suggestion, :version)
 
     SEVERITIES = {
+      setup: "SETUP        - the theme is incomplete; components render with missing colors",
       breaking: "BREAKING     - stops working after upgrading",
       review: "REVIEW       - still works, but there is now a token for it",
       cleanup: "CLEANUP      - probably unnecessary now"
@@ -68,6 +72,7 @@ module MaquinaComponents
     # is fine and does not match.
     BARE_DARK_SELECTOR = /(?:\A|,)\s*\.dark\s*(?:,|\z)/
     ROOT_SELECTOR = /\A(?::root|html)\z/
+    ENGINE_IMPORT = /@import\s+["'][^"']*maquina_components_engine(?:\.css)?["']/
 
     # 0.7.1 -----------------------------------------------------------------
     # The destructive pair plus the surface it lands on, read out of a host
@@ -111,6 +116,8 @@ module MaquinaComponents
       @destructive_tokens = {}
       @aria_invalid_seen = false
       @error_sites = []
+      @theme_css = +""
+      @engine_import = nil
     end
 
     def run
@@ -123,6 +130,7 @@ module MaquinaComponents
         scan_markup(path)
         scan_javascript(path)
       }
+      check_theme_palette
       check_destructive_palette
       check_invalid_without_aria
       self
@@ -158,7 +166,13 @@ module MaquinaComponents
         end
       end
 
-      out << "Summary: " + SEVERITIES.keys.map { |s| "#{findings_for(s).size} #{s}" }.join(", ")
+      # Setup only appears when it has something to say, so the summary line
+      # reads the same as before for an app with a complete theme.
+      counts = SEVERITIES.keys.filter_map do |severity|
+        count = findings_for(severity).size
+        "#{count} #{severity}" unless severity == :setup && count.zero?
+      end
+      out << "Summary: " + counts.join(", ")
       out << "Advisory only - nothing was changed. See docs/upgrading.md for the release notes behind each rule."
       out << ""
       out.join("\n")
@@ -197,6 +211,7 @@ module MaquinaComponents
       read(path).each_with_index { |line, index| scan_shared(path, index, line) }
 
       source = File.read(path).gsub(%r{/\*.*?\*/}m) { |comment| comment.gsub(/[^\n]/, " ") }
+      collect_theme_source(path, source)
       stack = []
       buffer = +""
       index = 0
@@ -367,6 +382,39 @@ module MaquinaComponents
             "--control-radius / --surface-radius / --elevation-* instead.")
         end
       end
+    end
+
+    # ----- setup checks -------------------------------------------------
+
+    def collect_theme_source(path, source)
+      @theme_css << source << "\n"
+      return if @engine_import
+
+      line, index = source.each_line.with_index.find { |line, _| ENGINE_IMPORT.match?(line) }
+      @engine_import = {path: path, index: index, source: line} if line
+    end
+
+    # Only an app that imports the engine can be missing its palette, and the
+    # palette may be split across files, so this runs once over all the CSS.
+    def check_theme_palette
+      return unless @engine_import
+
+      missing = ThemePalette.missing(@theme_css)
+      return if missing.empty?
+
+      suggestion = [
+        "The components read #{missing.size} palette variable#{"s" unless missing.size == 1} this app never declares:",
+        missing.map { |name| "--#{name}" }.join(", ")
+      ]
+      if ThemePalette.foreign_theme?(@theme_css)
+        suggestion << "Another theme (daisyUI or a shadcn-style @theme) owns the --color-* names, so"
+        suggestion << "map these to its colors rather than pasting the maquina palette over it."
+      end
+      suggestion << "Mapping guide: #{ThemePalette::DOCS_URL}"
+      suggestion << "Full palette: #{ThemePalette::TEMPLATE_URL}"
+
+      add(@engine_import[:path], @engine_import[:index], @engine_import[:source], :setup,
+        "missing-theme-palette", suggestion.join("\n"), "0.8.3")
     end
 
     # ----- 0.7.1 checks -------------------------------------------------

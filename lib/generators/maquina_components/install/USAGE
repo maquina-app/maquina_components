@@ -16,6 +16,14 @@ Example:
 
 Options:
     --skip-theme    Skip adding theme variables (if you already have them)
+
+Existing themes:
+    If application.css already has another theme (a daisyUI plugin, a
+    --color-primary declaration, or part of the palette), the generator
+    adds no palette and lists the variables the components still need.
+    Map them to your colors:
+    https://maquina.app/documentation/components/theming/#using-maquina-with-an-existing-theme
+    then run bin/rails maquina:doctor to confirm.
     --skip-helper   Skip creating the helper file
 
 Prerequisites:

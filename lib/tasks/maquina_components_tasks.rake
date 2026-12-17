@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 namespace :maquina do
-  desc "Scan this app's CSS/views/JS for patterns a maquina-components release changes (advisory, always exits 0)"
+  desc "Check this app's theme and scan its CSS/views/JS for patterns a maquina-components release changes (advisory, always exits 0)"
   task :doctor, [:path] do |_task, args|
     require_relative "../maquina_components/doctor"
 
